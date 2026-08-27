@@ -73,8 +73,11 @@ export default async function LandingPage() {
 
         {/* The signature glowing object, drawn rather than rendered. */}
         <div className="relative mx-auto mt-20 h-56 w-56">
+          {/* pointer-events-none is load-bearing: inset-[-60%] spreads this
+              glow far past its parent and over the CTA row above, where it
+              would otherwise win every hit test and swallow the clicks. */}
           <div
-            className="absolute inset-[-60%] rounded-full opacity-70 blur-2xl"
+            className="pointer-events-none absolute inset-[-60%] rounded-full opacity-70 blur-2xl"
             style={{
               background:
                 "radial-gradient(circle, rgba(127,238,100,0.35) 0%, rgba(9,175,88,0.10) 45%, transparent 70%)",
