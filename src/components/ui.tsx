@@ -185,6 +185,165 @@ export function Field({
   );
 }
 
+/* ------------------------------------------------------------------ Modal */
+
+/**
+ * The app's only dialog surface. Native `alert()` / `confirm()` are banned
+ * here: they are unstyled, they block the main thread, and on mobile Chrome a
+ * repeated one offers "prevent this page from creating more dialogs", which
+ * would silently disable a confirmation the driver needs.
+ *
+ * z-[2000] clears Leaflet, whose own panes sit at 400 and whose controls climb
+ * to 1000.
+ */
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  icon,
+  tone = "neutral",
+  children,
+  footer,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  icon?: React.ReactNode;
+  tone?: "neutral" | "danger";
+  children?: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
+  // Escape closes, and the page behind must not scroll while the dialog is up.
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-[2000] flex items-end justify-center p-4 sm:items-center">
+      {/* Backdrop is a button so a pointer dismiss needs no click handler on a
+          div, and so screen readers do not announce it as content. */}
+      <button
+        type="button"
+        aria-label="Close dialog"
+        onClick={onClose}
+        className="absolute inset-0 bg-void/80 backdrop-blur-[2px]"
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pc-modal-title"
+        className="animate-sheet-in relative w-full max-w-sm rounded-[8px] border border-circuit/60 bg-ground p-5"
+      >
+        {icon && (
+          <div
+            className={cn(
+              "mb-3 grid size-10 place-items-center rounded-[8px] border",
+              tone === "danger"
+                ? "border-signal-red/40 bg-signal-red/10 text-signal-red"
+                : "border-circuit/50 text-sage-60",
+            )}
+          >
+            {icon}
+          </div>
+        )}
+        <h2
+          id="pc-modal-title"
+          className="font-display text-[17px] font-medium text-phosphor"
+        >
+          {title}
+        </h2>
+        {description && (
+          <p className="mt-1.5 text-[13px] leading-relaxed text-sage-60">
+            {description}
+          </p>
+        )}
+        {children}
+        {footer && <div className="mt-5 flex gap-2">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Modal wired for a yes/no decision. Omit `onConfirm` and it degrades to an
+ * acknowledgement dialog — the replacement for `alert()`.
+ */
+export function ConfirmDialog({
+  open,
+  onClose,
+  onConfirm,
+  title,
+  description,
+  icon,
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
+  tone = "neutral",
+  loading,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onConfirm?: () => void;
+  title: string;
+  description?: string;
+  icon?: React.ReactNode;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  tone?: "neutral" | "danger";
+  loading?: boolean;
+}) {
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={title}
+      description={description}
+      icon={icon}
+      tone={tone}
+      footer={
+        onConfirm ? (
+          <>
+            <Button
+              variant="ghost"
+              className="flex-1"
+              onClick={onClose}
+              disabled={loading}
+            >
+              {cancelLabel}
+            </Button>
+            <Button
+              variant={tone === "danger" ? "danger" : "primary"}
+              className="flex-1"
+              onClick={onConfirm}
+              loading={loading}
+              autoFocus
+            >
+              {confirmLabel}
+            </Button>
+          </>
+        ) : (
+          <Button className="flex-1" onClick={onClose} autoFocus>
+            {confirmLabel}
+          </Button>
+        )
+      }
+    />
+  );
+}
+
 /* ------------------------------------------------------------- Empty state */
 
 export function EmptyState({
