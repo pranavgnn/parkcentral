@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
+  AlertTriangle,
   BadgeCheck,
   Car,
   Fuel,
@@ -16,6 +17,7 @@ import {
   Badge,
   Button,
   Card,
+  ConfirmDialog,
   EmptyState,
   Field,
   Input,
@@ -41,12 +43,15 @@ export function VehiclesManager({ initial }: { initial: Vehicle[] }) {
   const router = useRouter();
   const [vehicles, setVehicles] = React.useState(initial);
   const [adding, setAdding] = React.useState(!initial.length);
+  const [removeError, setRemoveError] = React.useState<string | null>(null);
 
   async function remove(id: string) {
     const res = await fetch(`/api/vehicles/${id}`, { method: "DELETE" });
     if (!res.ok) {
       const json = await res.json();
-      alert(json.error ?? "Could not remove this vehicle.");
+      // Usually "this vehicle has a live booking" — worth reading, so it gets a
+      // dialog rather than a native alert the browser may suppress.
+      setRemoveError(json.error ?? "Could not remove this vehicle.");
       return;
     }
     setVehicles((v) => v.filter((x) => x.id !== id));
@@ -124,6 +129,16 @@ export function VehiclesManager({ initial }: { initial: Vehicle[] }) {
           </Card>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(removeError)}
+        tone="danger"
+        icon={<AlertTriangle className="size-5" />}
+        title="Could not remove this vehicle"
+        description={removeError ?? undefined}
+        confirmLabel="Got it"
+        onClose={() => setRemoveError(null)}
+      />
     </div>
   );
 }

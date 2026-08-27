@@ -14,7 +14,7 @@ import {
   ParkingSquare,
   WifiOff,
 } from "lucide-react";
-import { Badge, Button, Card, cn } from "@/components/ui";
+import { Badge, Button, Card, ConfirmDialog, cn } from "@/components/ui";
 import { prettyPlate } from "@/lib/api";
 
 type Pass = {
@@ -60,6 +60,8 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
   const [dataUrl, setDataUrl] = React.useState<string | null>(null);
   const [offline, setOffline] = React.useState(false);
   const [cached, setCached] = React.useState<Pass | null>(null);
+  const [confirmCancel, setConfirmCancel] = React.useState(false);
+  const [cancelling, setCancelling] = React.useState(false);
 
   // Server data wins whenever we have it; the cache is strictly a fallback.
   const pass = offline && cached ? cached : server;
@@ -255,12 +257,7 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
           <Button
             variant="danger"
             className="flex-1"
-            onClick={async () => {
-              if (!confirm("Release this slot? This cannot be undone.")) return;
-              await fetch(`/api/reservations/${pass.id}`, { method: "DELETE" });
-              router.push("/app/bookings");
-              router.refresh();
-            }}
+            onClick={() => setConfirmCancel(true)}
           >
             Cancel hold
           </Button>
@@ -272,6 +269,24 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
           Only the parking manager can end this session (PRD: no self-checkout).
         </p>
       )}
+
+      <ConfirmDialog
+        open={confirmCancel}
+        tone="danger"
+        icon={<AlertTriangle className="size-5" />}
+        title="Release this slot?"
+        description="The slot goes straight back into the pool and someone else can take it. You cannot undo this."
+        confirmLabel="Release slot"
+        cancelLabel="Keep my hold"
+        loading={cancelling}
+        onClose={() => setConfirmCancel(false)}
+        onConfirm={async () => {
+          setCancelling(true);
+          await fetch(`/api/reservations/${pass.id}`, { method: "DELETE" });
+          router.push("/app/bookings");
+          router.refresh();
+        }}
+      />
     </div>
   );
 }
