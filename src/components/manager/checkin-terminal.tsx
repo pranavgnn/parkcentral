@@ -126,7 +126,7 @@ export function CheckinTerminal({ lotId }: { lotId: string }) {
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
-      <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+      <div className="grid grid-cols-2 gap-2 rounded-[8px] bg-carbon p-1">
         {(
           [
             { id: "scan", label: "Scan QR", icon: QrCode },
@@ -141,10 +141,10 @@ export function CheckinTerminal({ lotId }: { lotId: string }) {
               if (id === "manual") void stopScanner();
             }}
             className={cn(
-              "flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-colors",
+              "flex items-center justify-center gap-2 rounded-[8px] py-2.5 text-sm font-medium transition-colors",
               mode === id
-                ? "bg-white text-ink-900 shadow-sm"
-                : "text-ink-500 hover:text-ink-700",
+                ? "bg-ground text-phosphor "
+                : "text-sage-40 hover:text-sage-60",
             )}
           >
             <Icon className="size-4" />
@@ -155,13 +155,13 @@ export function CheckinTerminal({ lotId }: { lotId: string }) {
 
       {mode === "scan" ? (
         <Card className="overflow-hidden p-5">
-          <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-xl bg-slate-900">
+          <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-[8px] bg-carbon">
             <div id={SCANNER_ID} className="size-full [&_video]:size-full [&_video]:object-cover" />
             {!scanning && (
               <div className="absolute inset-0 grid place-items-center gap-3 text-center">
                 <div className="space-y-3">
-                  <ScanLine className="mx-auto size-8 text-slate-400" />
-                  <p className="px-6 text-xs text-slate-300">
+                  <ScanLine className="mx-auto size-8 text-sage-40" />
+                  <p className="px-6 text-xs text-sage-40">
                     Point the camera at the driver&apos;s booking QR.
                   </p>
                   <Button onClick={startScanner}>
@@ -173,20 +173,20 @@ export function CheckinTerminal({ lotId }: { lotId: string }) {
             )}
             {scanning && (
               <div className="pointer-events-none absolute inset-0 grid place-items-center">
-                <div className="size-60 rounded-xl border-2 border-white/70 shadow-[0_0_0_9999px_rgb(15_23_42/0.35)]" />
+                <div className="size-60 rounded-[8px] border-2 border-lime/70 shadow-[0_0_0_9999px_rgb(0_0_0/0.6)]" />
               </div>
             )}
           </div>
 
           {scanning && (
-            <Button variant="outline" className="mt-4 w-full" onClick={stopScanner}>
+            <Button variant="ghost" className="mt-4 w-full" onClick={stopScanner}>
               <CameraOff className="size-4" />
               Stop camera
             </Button>
           )}
 
           {cameraError && (
-            <p className="mt-4 flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs font-medium text-amber-800">
+            <p className="mt-4 flex items-start gap-2 rounded-[8px] bg-signal-amber/10 p-3 text-xs font-medium text-signal-amber">
               <ShieldAlert className="mt-px size-4 shrink-0" />
               {cameraError}
             </p>
@@ -232,26 +232,26 @@ export function CheckinTerminal({ lotId }: { lotId: string }) {
         <Card
           className={cn(
             "animate-fade-up p-5",
-            result.ok ? "border-emerald-200 bg-emerald-50" : "border-red-200 bg-red-50",
+            result.ok ? "border-lime/40 bg-lime/10" : "border-signal-red/40 bg-signal-red/10",
           )}
         >
           {result.ok ? (
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-lime" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-emerald-900">
+                <p className="text-sm font-medium text-lime">
                   Checked in — send them to slot {result.slotLabel}
                 </p>
-                <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-emerald-800">
-                  <span className="font-mono font-semibold">
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-moss-80">
+                  <span className="font-mono font-medium">
                     {prettyPlate(result.plate)}
                   </span>
                   <span>·</span>
                   <span>{result.driver}</span>
-                  <Badge tone="green">{TIER_LABEL[result.tier]}</Badge>
+                  <Badge tone="live">{TIER_LABEL[result.tier]}</Badge>
                 </p>
                 {result.lateArrival && (
-                  <p className="mt-2 rounded-lg bg-amber-100 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900">
+                  <p className="mt-2 rounded-[8px] bg-signal-amber/15 px-2.5 py-1.5 text-[11px] font-medium text-signal-amber">
                     Arrived after the hold lapsed — the slot was still free, so
                     it was honoured.
                   </p>
@@ -260,10 +260,10 @@ export function CheckinTerminal({ lotId }: { lotId: string }) {
             </div>
           ) : (
             <div className="flex items-start gap-3">
-              <XCircle className="mt-0.5 size-6 shrink-0 text-red-600" />
+              <XCircle className="mt-0.5 size-6 shrink-0 text-signal-red" />
               <div>
-                <p className="text-sm font-bold text-red-900">Not checked in</p>
-                <p className="mt-1 text-xs text-red-800">{result.message}</p>
+                <p className="text-sm font-medium text-signal-red">Not checked in</p>
+                <p className="mt-1 text-xs text-signal-red">{result.message}</p>
               </div>
             </div>
           )}

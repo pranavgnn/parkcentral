@@ -57,8 +57,8 @@ export function VehiclesManager({ initial }: { initial: Vehicle[] }) {
     <div className="h-full overflow-y-auto p-4 pb-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-bold text-ink-900">My vehicles</h1>
-          <p className="text-xs text-ink-500">
+          <h1 className="text-lg font-medium text-phosphor">My vehicles</h1>
+          <p className="text-xs text-sage-40">
             Slot size is matched to the vehicle you pick.
           </p>
         </div>
@@ -95,28 +95,28 @@ export function VehiclesManager({ initial }: { initial: Vehicle[] }) {
 
         {vehicles.map((v) => (
           <Card key={v.id} className="flex items-center gap-3 p-3.5">
-            <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-slate-100 text-ink-700">
+            <div className="grid size-11 shrink-0 place-items-center rounded-[8px] bg-carbon text-sage-60">
               <Car className="size-5" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <p className="truncate font-mono text-sm font-bold tracking-wide text-ink-900">
+                <p className="truncate font-mono text-sm font-medium tracking-wide text-phosphor">
                   {prettyPlate(v.plate)}
                 </p>
                 {v.verified && (
-                  <BadgeCheck className="size-4 shrink-0 text-brand-600" />
+                  <BadgeCheck className="size-4 shrink-0 text-lime" />
                 )}
               </div>
-              <p className="mt-0.5 truncate text-xs text-ink-500">
+              <p className="mt-0.5 truncate text-xs text-sage-40">
                 {[v.make, v.model].filter(Boolean).join(" ") || "Details not set"}
                 {v.color ? ` · ${v.color}` : ""}
                 {v.year ? ` · ${v.year}` : ""}
               </p>
             </div>
-            <Badge tone="blue">{TIER_LABEL[v.tier]}</Badge>
+            <Badge tone="neutral">{TIER_LABEL[v.tier]}</Badge>
             <button
               onClick={() => remove(v.id)}
-              className="grid size-8 place-items-center rounded-lg text-ink-400 hover:bg-red-50 hover:text-red-600"
+              className="grid size-8 place-items-center rounded-[8px] text-deep-fern hover:bg-signal-red/10 hover:text-signal-red"
               aria-label={`Remove ${v.plate}`}
             >
               <Trash2 className="size-4" />
@@ -198,10 +198,10 @@ function AddVehicle({
   return (
     <Card className="animate-fade-up mt-4 p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-bold text-ink-900">Add a vehicle</h2>
+        <h2 className="text-sm font-medium text-phosphor">Add a vehicle</h2>
         <button
           onClick={onCancel}
-          className="grid size-7 place-items-center rounded-full bg-slate-100 text-ink-500"
+          className="grid size-7 place-items-center rounded-full bg-carbon text-sage-40"
           aria-label="Cancel"
         >
           <X className="size-3.5" />
@@ -223,7 +223,7 @@ function AddVehicle({
             />
             <Button
               type="button"
-              variant="secondary"
+              variant="ghost"
               onClick={search}
               loading={searching}
               disabled={plate.replace(/[^A-Z0-9]/gi, "").length < 6}
@@ -235,15 +235,15 @@ function AddVehicle({
         </Field>
 
         {lookup && (
-          <div className="animate-fade-up rounded-lg border border-brand-200 bg-brand-50 p-3">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-brand-700 uppercase">
+          <div className="animate-fade-up rounded-[8px] border border-lime/40 bg-lime/10 p-3">
+            <p className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-lime uppercase">
               <BadgeCheck className="size-3.5" />
               Found in registry
             </p>
-            <p className="mt-1.5 text-sm font-bold text-ink-900">
+            <p className="mt-1.5 text-sm font-medium text-phosphor">
               {lookup.make} {lookup.model}
             </p>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-600">
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-sage-60">
               <span>{lookup.year}</span>
               <span>·</span>
               <span>{lookup.color}</span>
@@ -276,10 +276,10 @@ function AddVehicle({
                   type="button"
                   onClick={() => setTier(t)}
                   className={cn(
-                    "rounded-lg border py-2.5 text-xs font-semibold transition-colors",
+                    "rounded-[8px] border py-2.5 text-xs font-medium transition-colors",
                     tier === t
-                      ? "border-brand-600 bg-brand-50 text-brand-700"
-                      : "border-line bg-white text-ink-700 hover:bg-slate-50",
+                      ? "border-lime bg-lime/10 text-lime"
+                      : "border-circuit/40 bg-ground text-sage-60 hover:bg-carbon",
                   )}
                 >
                   {TIER_LABEL[t]}
@@ -290,7 +290,7 @@ function AddVehicle({
         )}
 
         {error && (
-          <p className="rounded-lg bg-amber-50 p-3 text-xs font-medium text-amber-800">
+          <p className="rounded-[8px] bg-signal-amber/10 p-3 text-xs font-medium text-signal-amber">
             {error}
           </p>
         )}
@@ -305,7 +305,7 @@ function AddVehicle({
           <button
             type="button"
             onClick={() => setManual(true)}
-            className="w-full text-center text-xs font-semibold text-ink-500 hover:underline"
+            className="w-full text-center text-xs font-medium text-sage-40 hover:underline"
           >
             Enter details manually instead
           </button>

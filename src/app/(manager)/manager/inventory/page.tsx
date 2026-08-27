@@ -45,9 +45,9 @@ export default async function InventoryPage({
 
   return (
     <>
-      <header className="border-b border-line bg-white px-6 py-4 pl-16 lg:pl-6">
-        <h1 className="text-lg font-bold text-ink-900">Inventory Management</h1>
-        <p className="text-xs text-ink-500">
+      <header className="border-b border-circuit/40 bg-ground px-6 py-4 pl-16 lg:pl-6">
+        <h1 className="text-lg font-medium text-phosphor">Inventory Management</h1>
+        <p className="text-xs text-sage-40">
           {current?.name} · {slots.length} virtual slots dedicated to the app
         </p>
       </header>

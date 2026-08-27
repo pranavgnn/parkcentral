@@ -1,29 +1,56 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+/**
+ * Phosphor terminal palette (see DESIGN.md).
+ *
+ * A near-black canvas, phosphor-pale green type, and one vivid lime that
+ * behaves like an LED status indicator — rationed to a single fill per
+ * viewport. Depth comes from surface value shifts and 1px hairlines, never
+ * from shadows (the nav bar is the one exception).
+ */
 @theme {
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
+  /* Surfaces: void → ground → carbon */
+  --color-void: #000000;
+  --color-ground: #181818;
+  --color-carbon: #212525;
+  --color-charcoal-rust: #231c1c;
 
-  --color-ink-900: #0f172a;
-  --color-ink-700: #334155;
-  --color-ink-500: #64748b;
-  --color-ink-400: #94a3b8;
+  /* Hairlines */
+  --color-circuit: #485346;
+  --color-phosphor-blue-black: #1f2a33;
+  --color-pine: #3e4a3c;
 
-  --color-surface: #ffffff;
-  --color-canvas: #f8fafc;
-  --color-line: #e2e8f0;
+  /* The single accent. Fills only — never body text. */
+  --color-lime: #7fee64;
 
+  /* Type ramp: phosphor white for headings, the sage scale for body copy. */
+  --color-phosphor: #ddffdc;
+  --color-mint-frost: #def0dd;
+  --color-moss-80: #aed2a4;
+  --color-moss-70: #9cbf93;
+  --color-sage-60: #8cab87;
+  --color-sage-40: #677d64;
+  --color-fern: #859984;
+  --color-deep-fern: #697368;
+
+  /* Status colours, pulled toward the phosphor palette so nothing reads alien
+     against the void. Amber and red are unavoidable for warnings. */
+  --color-signal-amber: #e8c65a;
+  --color-signal-red: #e8736a;
+
+  --font-display: var(--font-space-grotesk), "Inter Tight", ui-sans-serif,
+    system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", monospace;
+  --font-mono: var(--font-fira-mono), ui-monospace, "SF Mono", monospace;
+
+  /* Two radii define the geometry: 8px cards, 12px buttons. */
+  --radius-card: 8px;
+  --radius-button: 12px;
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 html,
@@ -32,11 +59,29 @@ body {
 }
 
 body {
-  background: var(--color-canvas);
-  color: var(--color-ink-900);
+  background: var(--color-void);
+  color: var(--color-sage-60);
+  font-feature-settings: "cv11";
+  letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
   /* Keeps the mobile app from rubber-banding over the fixed bottom nav. */
   overscroll-behavior-y: none;
+}
+
+/* Display face: tight negative tracking is signature, not optional. */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Uppercase eyebrows counter the body's tightness with positive tracking. */
+.eyebrow {
+  font-size: 12px;
+  line-height: 1.33;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--color-moss-70);
 }
 
 /* Tabular figures keep counters and timers from jittering as they tick. */
@@ -44,17 +89,52 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Leaflet ships its own font stack and a heavy attribution bar. */
+/* One coherent 300ms feel across every colour channel (DESIGN.md motion). */
+a,
+button,
+input,
+select,
+[data-transition] {
+  transition-property: color, background-color, border-color, fill, stroke,
+    opacity;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-void);
+}
+
+input::placeholder {
+  color: var(--color-sage-40);
+}
+
+/* Dark map chrome — Leaflet ships light defaults that fight the canvas. */
 .leaflet-container {
   font: inherit;
-  background: #e8eef3;
+  background: #0b0f0b;
+}
+
+/**
+ * Turns the standard OSM raster style into a dark basemap without needing a
+ * keyed tile provider. Inversion alone flips the hues, so hue-rotate puts them
+ * back; the desaturation and dimming push the map behind the phosphor markers
+ * instead of competing with them. Scoped to the tile pane so overlays and
+ * markers keep their real colours.
+ */
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.45) brightness(0.75)
+    contrast(1.15);
 }
 .leaflet-control-attribution {
+  background: rgb(0 0 0 / 0.7) !important;
+  color: var(--color-deep-fern) !important;
   font-size: 10px;
-  background: rgb(255 255 255 / 0.75) !important;
+  border-top-left-radius: 4px;
 }
-.leaflet-bar a {
-  color: var(--color-ink-700) !important;
+.leaflet-control-attribution a {
+  color: var(--color-fern) !important;
 }
 
 @keyframes pc-fade-up {
@@ -83,6 +163,7 @@ body {
   animation: pc-sheet-in 0.22s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
+/* The LED pulse — used on the live-location dot and active status markers. */
 @keyframes pc-pulse-ring {
   0% {
     transform: scale(0.6);
@@ -93,11 +174,9 @@ body {
     opacity: 0;
   }
 }
-.pulse-ring::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: var(--color-brand-500);
-  animation: pc-pulse-ring 2s ease-out infinite;
+
+@keyframes pc-spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
 }

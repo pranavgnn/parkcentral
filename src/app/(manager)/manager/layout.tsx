@@ -9,7 +9,7 @@ export default async function ManagerLayout({
   const { user } = await requireUser("MANAGER");
 
   return (
-    <div className="flex min-h-dvh bg-canvas">
+    <div className="flex min-h-dvh bg-void">
       <ManagerSidebar
         name={user.name ?? "Manager"}
         email={user.email}

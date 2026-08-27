@@ -52,17 +52,17 @@ export function AuthForm({
   }
 
   return (
-    <Card className="w-full max-w-sm p-6">
-      <h1 className="text-xl font-bold text-ink-900">
+    <Card className="w-full max-w-sm p-8">
+      <h1 className="font-display text-[24px] font-medium text-phosphor">
         {mode === "signin" ? "Welcome back" : "Create your account"}
       </h1>
-      <p className="mt-1 text-sm text-ink-500">
+      <p className="mt-2 text-sm text-sage-60">
         {role === "MANAGER"
           ? "Manager console for app-allocated parking inventory."
           : "Reserve a parking slot before you set off."}
       </p>
 
-      <form onSubmit={submit} className="mt-6 space-y-4">
+      <form onSubmit={submit} className="mt-7 space-y-5">
         {mode === "signup" && (
           <Field label="Full name">
             <Input
@@ -104,18 +104,18 @@ export function AuthForm({
         </Field>
 
         {error && (
-          <p className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-xs font-medium text-red-700">
+          <p className="flex items-start gap-2 rounded-[8px] border border-signal-red/40 bg-signal-red/10 p-3 text-xs text-signal-red">
             <AlertCircle className="mt-px size-4 shrink-0" />
             {error}
           </p>
         )}
 
-        <Button type="submit" size="lg" loading={busy} className="w-full">
+        <Button type="submit" size="lg" variant="accent" loading={busy} className="w-full">
           {mode === "signin" ? "Sign in" : "Create account"}
         </Button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-ink-500">
+      <p className="mt-6 text-center text-xs text-sage-40">
         {mode === "signin" ? "No account yet?" : "Already registered?"}{" "}
         <button
           type="button"
@@ -123,19 +123,19 @@ export function AuthForm({
             setMode(mode === "signin" ? "signup" : "signin");
             setError(null);
           }}
-          className="font-semibold text-brand-700 hover:underline"
+          className="font-medium text-lime hover:text-moss-80"
         >
           {mode === "signin" ? "Sign up" : "Sign in"}
         </button>
       </p>
 
-      <p className="mt-4 border-t border-line pt-4 text-center text-xs text-ink-500">
+      <p className="mt-5 border-t border-circuit/40 pt-5 text-center text-xs text-sage-40">
         {role === "MANAGER" ? (
-          <Link href="/login" className="hover:underline">
+          <Link href="/login" className="text-fern hover:text-phosphor">
             I&apos;m a driver instead
           </Link>
         ) : (
-          <Link href="/manager/login" className="hover:underline">
+          <Link href="/manager/login" className="text-fern hover:text-phosphor">
             I manage a parking lot
           </Link>
         )}

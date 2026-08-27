@@ -109,10 +109,10 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
   }, [expired, pass.status, router]);
 
   return (
-    <div className="h-full overflow-y-auto bg-canvas p-4 pb-8">
+    <div className="h-full overflow-y-auto bg-void p-4 pb-8">
       <Link
         href="/app/bookings"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-ink-900"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-sage-40 hover:text-phosphor"
       >
         <ArrowLeft className="size-4" />
         All bookings
@@ -121,22 +121,24 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
       <Card className="mt-3 overflow-hidden">
         <div
           className={cn(
-            "px-4 py-3 text-white",
-            occupied
-              ? "bg-emerald-600"
-              : expired
-                ? "bg-slate-500"
-                : "bg-brand-600",
+            "border-b border-circuit/40 px-5 py-4",
+            // The live soft-lock is the one lime fill on this screen; a
+            // checked-in or lapsed pass steps down to surface + tinted type.
+            expired
+              ? "bg-carbon text-sage-40"
+              : occupied
+                ? "bg-carbon text-lime"
+                : "bg-lime text-void",
           )}
         >
-          <p className="text-[11px] font-semibold tracking-wide uppercase opacity-90">
+          <p className="text-[11px] font-medium tracking-wide uppercase opacity-90">
             {occupied
               ? "Checked in — you are parked"
               : expired
                 ? "Soft-lock expired"
                 : "Soft-lock active"}
           </p>
-          <p className="tnum mt-0.5 text-2xl font-bold">
+          <p className="tnum mt-0.5 text-2xl font-medium">
             {occupied ? (
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 className="size-6" />
@@ -158,11 +160,11 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
         <div className="flex flex-col items-center px-4 py-5">
           {expired && !occupied ? (
             <div className="flex flex-col items-center gap-2 py-8 text-center">
-              <AlertTriangle className="size-8 text-amber-500" />
-              <p className="text-sm font-semibold text-ink-900">
+              <AlertTriangle className="size-8 text-signal-amber" />
+              <p className="text-sm font-medium text-phosphor">
                 This hold has lapsed
               </p>
-              <p className="max-w-xs text-xs text-ink-500">
+              <p className="max-w-xs text-xs text-sage-40">
                 The slot went back into the pool. Book again from the map — it
                 may still be free.
               </p>
@@ -174,7 +176,7 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
             <>
               <div
                 className={cn(
-                  "rounded-xl border border-line bg-white p-3",
+                  "rounded-[8px] border border-circuit/40 bg-ground p-3",
                   occupied && "opacity-40",
                 )}
               >
@@ -186,13 +188,13 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
                     className="size-52"
                   />
                 ) : (
-                  <div className="size-52 animate-pulse rounded-lg bg-slate-100" />
+                  <div className="size-52 animate-pulse rounded-[8px] bg-carbon" />
                 )}
               </div>
-              <p className="tnum mt-3 font-mono text-lg font-bold tracking-[0.3em] text-ink-900">
+              <p className="tnum mt-3 font-mono text-lg font-medium tracking-[0.3em] text-phosphor">
                 {pass.code}
               </p>
-              <p className="mt-1 text-[11px] text-ink-500">
+              <p className="mt-1 text-[11px] text-sage-40">
                 {occupied
                   ? "Already checked in — the manager will check you out."
                   : "Show this at the gate. Works without signal."}
@@ -201,7 +203,7 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
           )}
         </div>
 
-        <dl className="grid grid-cols-2 gap-px border-t border-line bg-line text-sm">
+        <dl className="grid grid-cols-2 gap-px border-t border-circuit/40 bg-circuit/40 text-sm">
           <Detail
             icon={<ParkingSquare className="size-3.5" />}
             label="Slot"
@@ -230,7 +232,7 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
       </Card>
 
       {offline && (
-        <p className="mt-3 flex items-center gap-2 rounded-lg bg-slate-800 p-3 text-xs font-medium text-white">
+        <p className="mt-3 flex items-center gap-2 rounded-[8px] bg-carbon p-3 text-xs font-medium text-void">
           <WifiOff className="size-4 shrink-0" />
           You are offline. This pass is served from your phone&apos;s cache and
           is still valid at the gate.
@@ -244,7 +246,7 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
           rel="noreferrer"
           className="flex-1"
         >
-          <Button variant="outline" className="w-full">
+          <Button variant="ghost" className="w-full">
             <MapPin className="size-4" />
             Directions
           </Button>
@@ -266,7 +268,7 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
       </div>
 
       {occupied && (
-        <p className="mt-3 text-center text-[11px] text-ink-500">
+        <p className="mt-3 text-center text-[11px] text-sage-40">
           Only the parking manager can end this session (PRD: no self-checkout).
         </p>
       )}
@@ -286,12 +288,12 @@ function Detail({
   wide?: boolean;
 }) {
   return (
-    <div className={cn("bg-white px-4 py-3", wide && "col-span-1")}>
-      <dt className="flex items-center gap-1 text-[10px] font-semibold tracking-wide text-ink-400 uppercase">
+    <div className={cn("bg-ground px-4 py-3", wide && "col-span-1")}>
+      <dt className="flex items-center gap-1 text-[10px] font-medium tracking-wide text-deep-fern uppercase">
         {icon}
         {label}
       </dt>
-      <dd className="mt-0.5 truncate text-sm font-semibold text-ink-900">
+      <dd className="mt-0.5 truncate text-sm font-medium text-phosphor">
         {value}
       </dd>
     </div>
@@ -318,12 +320,15 @@ function formatCountdown(seconds: number) {
 }
 
 export function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, { tone: "blue" | "green" | "amber" | "neutral" | "red"; label: string }> = {
-    SOFT_LOCKED: { tone: "amber", label: "Soft-locked" },
-    OCCUPIED: { tone: "green", label: "Parked" },
-    COMPLETED: { tone: "neutral", label: "Completed" },
-    EXPIRED: { tone: "red", label: "Expired" },
-    CANCELLED: { tone: "neutral", label: "Cancelled" },
+  const map: Record<
+    string,
+    { tone: "neutral" | "live" | "warn" | "danger" | "muted"; label: string }
+  > = {
+    SOFT_LOCKED: { tone: "warn", label: "Soft-locked" },
+    OCCUPIED: { tone: "live", label: "Parked" },
+    COMPLETED: { tone: "muted", label: "Completed" },
+    EXPIRED: { tone: "danger", label: "Expired" },
+    CANCELLED: { tone: "muted", label: "Cancelled" },
   };
   const s = map[status] ?? { tone: "neutral" as const, label: status };
   return (

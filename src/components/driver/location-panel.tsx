@@ -26,18 +26,18 @@ export function LocationPanel() {
 
   return (
     <Card className="mt-4 p-5">
-      <h2 className="flex items-center gap-2 text-sm font-bold text-ink-900">
-        <MapPin className="size-4 text-brand-600" />
+      <h2 className="flex items-center gap-2 text-sm font-medium text-phosphor">
+        <MapPin className="size-4 text-lime" />
         Location
       </h2>
-      <p className="mt-1 text-xs text-ink-500">
+      <p className="mt-1 text-xs text-sage-40">
         {simulated
           ? `Simulated: ${label}`
           : source === "gps"
             ? "Using your device GPS."
             : "Using the default demo location."}
         {coords && (
-          <span className="tnum block font-mono text-[11px] text-ink-400">
+          <span className="tnum block font-mono text-[11px] text-deep-fern">
             {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
           </span>
         )}
@@ -49,10 +49,10 @@ export function LocationPanel() {
             key={p.label}
             onClick={() => setPreset({ lat: p.lat, lng: p.lng }, p.label)}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+              "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
               label === p.label
-                ? "border-brand-600 bg-brand-50 text-brand-700"
-                : "border-line bg-white text-ink-700 hover:bg-slate-50",
+                ? "border-lime bg-lime/10 text-lime"
+                : "border-circuit/40 bg-ground text-sage-60 hover:bg-carbon",
             )}
           >
             {p.label}
@@ -89,12 +89,12 @@ export function LocationPanel() {
           </Field>
         </div>
         <div className="flex gap-2">
-          <Button type="submit" variant="secondary" className="flex-1">
+          <Button type="submit" variant="ghost" className="flex-1">
             <Navigation className="size-4" />
             Set simulated location
           </Button>
           {simulated && (
-            <Button type="button" variant="outline" onClick={clearPreset}>
+            <Button type="button" variant="ghost" onClick={clearPreset}>
               <RotateCcw className="size-4" />
               Real GPS
             </Button>
@@ -102,7 +102,7 @@ export function LocationPanel() {
         </div>
       </form>
 
-      <p className="mt-3 rounded-lg bg-slate-50 p-2.5 font-mono text-[11px] text-ink-500">
+      <p className="mt-3 rounded-[8px] bg-carbon p-2.5 font-mono text-[11px] text-sage-40">
         console: __pc.setLocation(13.3525, 74.7868)
       </p>
     </Card>
