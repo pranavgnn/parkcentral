@@ -304,7 +304,7 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
                 />
               ) : (
                 <ul className="space-y-2">
-                  {lots.map((lot) => (
+                  {lots.map((lot, i) => (
                     <li key={lot.id}>
                       <button
                         onClick={() => {
@@ -313,6 +313,10 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
                         }}
                         className="flex w-full items-center gap-3 rounded-[8px] border border-circuit/40 p-3 text-left hover:border-circuit hover:bg-carbon"
                       >
+                        {/* The row's rank, matching the number on its map pin.
+                            The free-slot count moved to the meta line: counts
+                            repeat across lots, so sitting here it read like an
+                            identifier and matched no pin in particular. */}
                         <div
                           className={cn(
                             "tnum grid size-10 shrink-0 place-items-center rounded-[6px] text-sm font-medium",
@@ -321,13 +325,22 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
                               : "border border-circuit/40 text-sage-40",
                           )}
                         >
-                          {lot.availableForTier}
+                          {i + 1}
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium text-phosphor">
                             {lot.name}
                           </p>
                           <p className="mt-0.5 flex items-center gap-2 text-[11px] text-sage-40">
+                            <span
+                              className={cn(
+                                "tnum",
+                                lot.availableForTier > 0 && "text-lime",
+                              )}
+                            >
+                              {lot.availableForTier} free
+                            </span>
+                            <span>·</span>
                             <span className="tnum">
                               {formatDistance(lot.distanceMeters)}
                             </span>
