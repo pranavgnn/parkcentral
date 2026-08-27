@@ -2,10 +2,14 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { reservation, slot } from "@/db/schema";
+import { reservation } from "@/db/schema";
 import { fail, normalizePlate, ok } from "@/lib/api";
 import { managerContext } from "@/lib/manager";
+import { SLOT_IS_AVAILABLE } from "@/lib/availability";
 import { decodeQr } from "@/lib/qr";
+
+/** The bay was gone by the time the driver turned up. Rolls the txn back. */
+class SlotTakenError extends Error {}
 
 const schema = z
   .object({
@@ -79,26 +83,51 @@ export async function POST(req: NextRequest) {
 
   const expired = row.expiresAt.getTime() <= Date.now();
 
-  const updated = await db.transaction(async (tx) => {
-    // Guard against a double-scan racing itself: only the first UPDATE that
-    // still sees SOFT_LOCKED wins.
-    const res = await tx
-      .update(reservation)
-      .set({ status: "OCCUPIED", checkedInAt: new Date() })
-      .where(
-        and(eq(reservation.id, row.id), eq(reservation.status, "SOFT_LOCKED")),
-      )
-      .returning();
+  let updated: typeof reservation.$inferSelect | null = null;
+  try {
+    updated = await db.transaction(async (tx) => {
+      // Guard against a double-scan racing itself: only the first UPDATE that
+      // still sees SOFT_LOCKED wins.
+      const res = await tx
+        .update(reservation)
+        .set({ status: "OCCUPIED", checkedInAt: new Date() })
+        .where(
+          and(eq(reservation.id, row.id), eq(reservation.status, "SOFT_LOCKED")),
+        )
+        .returning();
 
-    if (!res.length) return null;
+      if (!res.length) return null;
 
-    await tx
-      .update(slot)
-      .set({ status: "OCCUPIED", version: sql`${slot.version} + 1` })
-      .where(eq(slot.id, row.slotId));
+      // The slot has to still be free to take. For a live hold it always is —
+      // this reservation is the one holding it, and it just stopped counting as
+      // a live hold on the line above. For a *lapsed* hold it may not be: the
+      // bay is fair game once the deadline passes, so the manager may have
+      // since given it to a walk-in or taken it out of service. Honouring the
+      // late arrival anyway would park two cars in one bay on paper.
+      const claim = await tx.execute<{ id: string }>(sql`
+        UPDATE slot AS s
+        SET status = 'OCCUPIED', version = s.version + 1
+        WHERE s.id = ${row.slotId}
+          AND s.status <> 'DISABLED'
+          AND ${SLOT_IS_AVAILABLE}
+        RETURNING s.id
+      `);
 
-    return res[0];
-  });
+      if (!((claim.rows ?? claim) as unknown as { id: string }[]).length) {
+        throw new SlotTakenError();
+      }
+
+      return res[0];
+    });
+  } catch (err) {
+    if (err instanceof SlotTakenError) {
+      return fail(
+        `The hold on ${row.slot.label} had lapsed and the slot has since been taken. Book them a new slot.`,
+        409,
+      );
+    }
+    throw err;
+  }
 
   if (!updated) return fail("That booking was just checked in elsewhere", 409);
 
