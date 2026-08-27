@@ -243,7 +243,7 @@ export function BookingPass({ pass: server }: { pass: Pass }) {
 
       <div className="mt-3 flex gap-2">
         <a
-          href={`https://www.openstreetmap.org/directions?to=${pass.lat}%2C${pass.lng}`}
+          href={`https://www.google.com/maps/dir/?api=1&destination=${pass.lat}%2C${pass.lng}`}
           target="_blank"
           rel="noreferrer"
           className="flex-1"
