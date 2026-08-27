@@ -12,6 +12,7 @@ import {
   MapPin,
   Navigation,
   RefreshCw,
+  Sparkles,
   Timer,
   X,
 } from "lucide-react";
@@ -54,6 +55,8 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
   const [fetching, setFetching] = React.useState(false);
   const [selected, setSelected] = React.useState<NearbyLot | null>(null);
   const [listOpen, setListOpen] = React.useState(true);
+  const [autoBooking, setAutoBooking] = React.useState(false);
+  const [autoError, setAutoError] = React.useState<string | null>(null);
 
   const vehicle = vehicles.find((v) => v.id === vehicleId) ?? vehicles[0];
   const tier: VehicleTier | undefined = vehicle?.tier;
@@ -90,6 +93,36 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
   }, [load]);
 
   const withSpace = lots.filter((l) => l.availableForTier > 0);
+
+  /**
+   * One tap, no lot picking: the server walks outwards from the driver and
+   * soft-locks the first lot that can take this vehicle. Deliberately server-
+   * side — picking here from `lots` would race against the 20s poll and book a
+   * lot that filled up seconds ago.
+   */
+  async function bookClosest() {
+    if (!coords || !vehicle) return;
+    setAutoBooking(true);
+    setAutoError(null);
+    const res = await fetch("/api/reservations/closest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        vehicleId: vehicle.id,
+        lat: coords.lat,
+        lng: coords.lng,
+        radius,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setAutoError(json.error ?? "Could not book the closest lot.");
+      setAutoBooking(false);
+      load();
+      return;
+    }
+    router.push(`/app/bookings/${json.reservation.id}`);
+  }
 
   if (!vehicles.length) {
     return (
@@ -221,19 +254,42 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
             listOpen ? "max-h-[52%]" : "max-h-[68px]",
           )}
         >
-          <button
-            onClick={() => setListOpen((o) => !o)}
-            className="flex w-full items-center justify-between px-4 pt-3 pb-2"
-          >
-            <span className="font-display text-sm font-medium text-phosphor">
-              {fetching && !lots.length
-                ? "Searching…"
-                : `${withSpace.length} lot${withSpace.length === 1 ? "" : "s"} with space`}
-            </span>
-            <span className="text-[11px] text-sage-40">
-              {tier ? TIER_LABEL[tier] : "All"} · {radius / 1000} km
-            </span>
-          </button>
+          {/* Two sibling buttons, not a nested one: the whole header used to be
+              the toggle, and a button inside a button is invalid HTML. */}
+          <div className="flex items-center gap-2 px-4 pt-3 pb-2">
+            <button
+              onClick={() => setListOpen((o) => !o)}
+              className="min-w-0 flex-1 text-left"
+            >
+              <span className="font-display block truncate text-sm font-medium text-phosphor">
+                {fetching && !lots.length
+                  ? "Searching…"
+                  : `${withSpace.length} lot${withSpace.length === 1 ? "" : "s"} with space`}
+              </span>
+              <span className="block text-[11px] text-sage-40">
+                {tier ? TIER_LABEL[tier] : "All"} · {radius / 1000} km
+              </span>
+            </button>
+
+            {/* The one lime fill on this screen (DESIGN.md rations it to one per
+                viewport) — it disappears when the lot sheet takes over. */}
+            <Button
+              variant="accent"
+              size="sm"
+              onClick={bookClosest}
+              loading={autoBooking}
+              disabled={!coords || !withSpace.length}
+            >
+              {!autoBooking && <Sparkles className="size-3.5" />}
+              Book closest
+            </Button>
+          </div>
+
+          {autoError && (
+            <p className="mx-4 mb-2 rounded-[8px] border border-signal-red/40 bg-signal-red/10 px-3 py-2 text-[11px] text-signal-red">
+              {autoError}
+            </p>
+          )}
 
           {/* The panel scrolls inside whatever height the sheet percentage
               resolves to. A dvh-based cap would measure the window instead and

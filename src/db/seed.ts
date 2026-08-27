@@ -47,10 +47,22 @@ const CITIES: Record<string, City> = {
   },
 };
 
+/**
+ * Overpass mirrors, tried in order. The public instances rate-limit and go
+ * down for minutes at a time (504/502 are routine), so the seed sweeps several
+ * and retries each — losing the demo database to one bad minute is not
+ * acceptable.
+ */
 const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+  "https://overpass.osm.jp/api/interpreter",
 ];
+
+const ATTEMPTS_PER_ENDPOINT = 2;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 type OverpassElement = {
   type: "node" | "way" | "relation";
@@ -75,25 +87,31 @@ async function fetchParkingFromOsm(city: City): Promise<OverpassElement[]> {
 
   let lastError: unknown;
   for (const endpoint of OVERPASS_ENDPOINTS) {
-    try {
-      console.log(`  → querying ${new URL(endpoint).host} ...`);
-      const res = await fetch(endpoint, {
-        method: "POST",
-        body: new URLSearchParams({ data: query }),
-        headers: { "User-Agent": "ParkCentral/1.0 (SIH prototype)" },
-        signal: AbortSignal.timeout(90_000),
-      });
-      if (!res.ok) throw new Error(`Overpass ${res.status}`);
-      const json = (await res.json()) as { elements: OverpassElement[] };
-      if (json.elements?.length) return json.elements;
-      throw new Error("empty result set");
-    } catch (err) {
-      lastError = err;
-      console.warn(`    failed: ${(err as Error).message}`);
+    for (let attempt = 1; attempt <= ATTEMPTS_PER_ENDPOINT; attempt++) {
+      try {
+        const suffix = attempt > 1 ? ` (retry ${attempt - 1})` : "";
+        console.log(`  → querying ${new URL(endpoint).host}${suffix} ...`);
+        const res = await fetch(endpoint, {
+          method: "POST",
+          body: new URLSearchParams({ data: query }),
+          headers: { "User-Agent": "ParkCentral/1.0 (SIH prototype)" },
+          signal: AbortSignal.timeout(90_000),
+        });
+        if (!res.ok) throw new Error(`Overpass ${res.status}`);
+        const json = (await res.json()) as { elements: OverpassElement[] };
+        if (json.elements?.length) return json.elements;
+        throw new Error("empty result set");
+      } catch (err) {
+        lastError = err;
+        console.warn(`    failed: ${(err as Error).message}`);
+        // A mirror that just 504'd is usually still saturated a second later.
+        if (attempt < ATTEMPTS_PER_ENDPOINT) await sleep(3000);
+      }
     }
   }
   throw new Error(
-    `All Overpass mirrors failed. Last error: ${(lastError as Error)?.message}`,
+    `All ${OVERPASS_ENDPOINTS.length} Overpass mirrors failed. Last error: ` +
+      `${(lastError as Error)?.message}. They rate-limit heavily — wait a minute and re-run.`,
   );
 }
 

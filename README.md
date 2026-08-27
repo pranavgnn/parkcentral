@@ -120,6 +120,16 @@ the lot, then sets `expires_at = now() + eta + 15 min`. If OSRM is unreachable
 the code falls back to a distance-based estimate rather than failing the
 booking. See [src/lib/geo.ts](src/lib/geo.ts).
 
+**Book the closest lot in one tap** — `POST /api/reservations/closest` takes
+only the driver's position and vehicle, then walks the nearest lots outwards and
+soft-locks the first one that can take that vehicle tier. The walk matters:
+availability is read a moment before the claim, so the nearest lot can sell out
+underneath the request. Rather than failing, it tries the next candidate (up to
+five) and reports what it skipped in `skippedLots`. The choice is made
+server-side on purpose — picking from the client's lot list would race the 20s
+availability poll and book a lot that filled up seconds ago. See
+[src/app/api/reservations/closest/route.ts](src/app/api/reservations/closest/route.ts).
+
 **No-shows, via lazy evaluation** — nothing reclaims ghost bookings on a timer.
 The discovery query treats a soft-locked slot whose deadline has passed as
 vacant, which is the whole mechanism. That predicate lives in one place,
@@ -190,6 +200,8 @@ file; the route and the UI stay as they are.
    Pick a lot; the sheet shows real drive time from OSRM.
 3. **Soft-lock a slot** → the pass appears with a live countdown and a QR code.
    Turn off Wi-Fi and reload — the pass is still there.
+   (Or skip the picking entirely: **Book closest** in the sheet header grabs the
+   nearest lot with room for your vehicle.)
 4. In another browser profile, sign in as the manager. The booking is already in
    the _Arriving / Active Reservations_ queue.
 5. _Check-In Terminal_ → scan the driver's QR (or type the 6-character code).
