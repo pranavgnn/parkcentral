@@ -92,9 +92,9 @@ export default async function ReportingPage() {
 
   return (
     <>
-      <header className="border-b border-line bg-white px-6 py-4 pl-16 lg:pl-6">
-        <h1 className="text-lg font-bold text-ink-900">Reporting</h1>
-        <p className="text-xs text-ink-500">
+      <header className="border-b border-circuit/40 bg-ground px-6 py-4 pl-16 lg:pl-6">
+        <h1 className="text-lg font-medium text-phosphor">Reporting</h1>
+        <p className="text-xs text-sage-40">
           Across {ctx.lotIds.length} lot{ctx.lotIds.length === 1 ? "" : "s"} you
           manage.
         </p>
@@ -135,11 +135,11 @@ export default async function ReportingPage() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Card className="p-5">
-            <h2 className="text-sm font-bold text-ink-900">
+            <h2 className="text-sm font-medium text-phosphor">
               Bookings, last 7 days
             </h2>
             {!days.length ? (
-              <p className="mt-4 text-xs text-ink-400">No bookings yet.</p>
+              <p className="mt-4 text-xs text-deep-fern">No bookings yet.</p>
             ) : (
               <div className="mt-5 flex h-40 items-end gap-2">
                 {days.map((d) => (
@@ -149,16 +149,16 @@ export default async function ReportingPage() {
                     key={d.day}
                     className="flex h-full flex-1 flex-col items-center justify-end gap-2"
                   >
-                    <span className="tnum text-[11px] font-bold text-ink-700">
+                    <span className="tnum text-[11px] font-medium text-sage-60">
                       {d.bookings}
                     </span>
                     <div
-                      className="w-full shrink-0 rounded-t bg-brand-500"
+                      className="w-full shrink-0 rounded-t bg-lime"
                       style={{
                         height: `${Math.max(4, (d.bookings / peak) * 100)}%`,
                       }}
                     />
-                    <span className="text-[10px] whitespace-nowrap text-ink-400">
+                    <span className="text-[10px] whitespace-nowrap text-deep-fern">
                       {d.day}
                     </span>
                   </div>
@@ -168,9 +168,9 @@ export default async function ReportingPage() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-sm font-bold text-ink-900">Demand by tier</h2>
+            <h2 className="text-sm font-medium text-phosphor">Demand by tier</h2>
             {!tiers.length ? (
-              <p className="mt-4 text-xs text-ink-400">No bookings yet.</p>
+              <p className="mt-4 text-xs text-deep-fern">No bookings yet.</p>
             ) : (
               <ul className="mt-4 space-y-3">
                 {tiers.map((t) => {
@@ -178,16 +178,16 @@ export default async function ReportingPage() {
                   return (
                     <li key={t.tier}>
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-ink-700">
+                        <span className="font-medium text-sage-60">
                           {TIER_LABEL[t.tier]}
                         </span>
-                        <span className="tnum text-ink-500">
+                        <span className="tnum text-sage-40">
                           {t.bookings} booked · {t.checked_in} arrived
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-carbon">
                         <div
-                          className="h-full rounded-full bg-brand-600"
+                          className="h-full rounded-full bg-lime"
                           style={{ width: `${(t.bookings / max) * 100}%` }}
                         />
                       </div>
@@ -218,22 +218,22 @@ function Metric({
 }) {
   return (
     <Card className="p-5">
-      <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-500">
+      <p className="flex items-center gap-1.5 text-xs font-medium text-sage-40">
         {icon}
         {label}
       </p>
       <p
-        className={`tnum mt-3 text-3xl font-bold ${
+        className={`tnum mt-3 text-3xl font-medium ${
           tone === "good"
-            ? "text-emerald-600"
+            ? "text-lime"
             : tone === "warn"
-              ? "text-amber-600"
-              : "text-ink-900"
+              ? "text-signal-amber"
+              : "text-phosphor"
         }`}
       >
         {value}
       </p>
-      {hint && <p className="mt-1 text-[11px] text-ink-400">{hint}</p>}
+      {hint && <p className="mt-1 text-[11px] text-deep-fern">{hint}</p>}
     </Card>
   );
 }

@@ -15,7 +15,7 @@ export function DriverNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="shrink-0 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
+    <nav className="shrink-0 border-t border-phosphor-blue-black bg-carbon pb-[env(safe-area-inset-bottom)]">
       <div className="grid grid-cols-3">
         {TABS.map(({ href, label, icon: Icon }) => {
           const active =
@@ -25,11 +25,11 @@ export function DriverNav() {
               key={href}
               href={href}
               className={cn(
-                "flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-colors",
-                active ? "text-brand-600" : "text-ink-400 hover:text-ink-700",
+                "flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium tracking-[0.02em]",
+                active ? "text-lime" : "text-deep-fern hover:text-sage-60",
               )}
             >
-              <Icon className={cn("size-5", active && "fill-brand-50")} />
+              <Icon className="size-5" />
               {label}
             </Link>
           );

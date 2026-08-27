@@ -25,8 +25,8 @@ export default async function BookingsPage() {
 
   return (
     <div className="h-full overflow-y-auto p-4 pb-8">
-      <h1 className="text-lg font-bold text-ink-900">My bookings</h1>
-      <p className="text-xs text-ink-500">
+      <h1 className="text-lg font-medium text-phosphor">My bookings</h1>
+      <p className="text-xs text-sage-40">
         Tap a live booking to show its QR at the gate.
       </p>
 
@@ -56,18 +56,18 @@ export default async function BookingsPage() {
           return (
             <Link key={r.id} href={`/app/bookings/${r.id}`}>
               <Card
-                className={`flex items-center gap-3 p-3.5 transition-colors hover:bg-slate-50 ${
-                  live ? "border-brand-200" : ""
+                className={`flex items-center gap-3 p-3.5 transition-colors hover:bg-carbon ${
+                  live ? "border-lime/40" : ""
                 }`}
               >
-                <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-slate-100 text-xs font-bold text-ink-700">
+                <div className="grid size-11 shrink-0 place-items-center rounded-[8px] bg-carbon text-xs font-medium text-sage-60">
                   {r.slot.label}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-ink-900">
+                  <p className="truncate text-sm font-medium text-phosphor">
                     {r.lot.name}
                   </p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink-500">
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-sage-40">
                     <MapPin className="size-3" />
                     <span className="font-mono">{prettyPlate(r.plate)}</span>
                     <span>·</span>
@@ -82,7 +82,7 @@ export default async function BookingsPage() {
                     <StatusBadge status={status} />
                   </div>
                 </div>
-                <ChevronRight className="size-4 shrink-0 text-ink-400" />
+                <ChevronRight className="size-4 shrink-0 text-deep-fern" />
               </Card>
             </Link>
           );

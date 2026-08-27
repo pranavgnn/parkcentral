@@ -7,24 +7,31 @@ export function cn(...classes: (string | false | null | undefined)[]) {
 /* ------------------------------------------------------------------ Button */
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "ghost" | "danger" | "outline";
+  /**
+   * `accent` is the rationed lime fill — at most one per viewport (DESIGN.md).
+   * `primary` is the engraved dark fill that carries most CTAs.
+   */
+  variant?: "accent" | "primary" | "ghost" | "quiet" | "danger";
   size?: "sm" | "md" | "lg";
   loading?: boolean;
 };
 
 const BUTTON_VARIANTS: Record<NonNullable<ButtonProps["variant"]>, string> = {
+  accent:
+    "rounded-full bg-lime text-void hover:bg-moss-80 disabled:hover:bg-lime",
   primary:
-    "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-700 shadow-sm",
-  secondary: "bg-slate-100 text-ink-900 hover:bg-slate-200",
-  ghost: "text-ink-700 hover:bg-slate-100",
-  danger: "border border-red-200 bg-white text-red-600 hover:bg-red-50",
-  outline: "border border-line bg-white text-ink-700 hover:bg-slate-50",
+    "rounded-[12px] border border-phosphor/60 bg-ground text-phosphor hover:border-phosphor hover:bg-carbon",
+  ghost:
+    "rounded-[12px] border border-circuit bg-transparent text-phosphor hover:border-phosphor",
+  quiet: "rounded-[12px] text-sage-60 hover:bg-carbon hover:text-phosphor",
+  danger:
+    "rounded-[12px] border border-signal-red/40 bg-transparent text-signal-red hover:border-signal-red hover:bg-signal-red/10",
 };
 
 const BUTTON_SIZES: Record<NonNullable<ButtonProps["size"]>, string> = {
-  sm: "h-8 px-3 text-xs gap-1.5",
-  md: "h-10 px-4 text-sm gap-2",
-  lg: "h-12 px-5 text-base gap-2",
+  sm: "h-8 px-3.5 text-[13px] gap-1.5",
+  md: "h-10 px-5 text-sm gap-2",
+  lg: "h-12 px-6 text-[15px] gap-2",
 };
 
 export function Button({
@@ -41,9 +48,9 @@ export function Button({
       {...rest}
       disabled={disabled || loading}
       className={cn(
-        "inline-flex items-center justify-center rounded-lg font-semibold transition-colors",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center font-medium tracking-[-0.022em] whitespace-nowrap",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime",
+        "disabled:cursor-not-allowed disabled:opacity-40",
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
         className,
@@ -69,6 +76,7 @@ export function Spinner({ className }: { className?: string }) {
 
 /* -------------------------------------------------------------------- Card */
 
+/** Flat by design: a hairline border carries the depth, never a shadow. */
 export function Card({
   className,
   ...rest
@@ -77,7 +85,7 @@ export function Card({
     <div
       {...rest}
       className={cn(
-        "rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgb(15_23_42/0.04)]",
+        "rounded-[8px] border border-circuit/40 bg-ground",
         className,
       )}
     />
@@ -86,24 +94,25 @@ export function Card({
 
 /* ------------------------------------------------------------------- Badge */
 
-type Tone = "neutral" | "blue" | "green" | "amber" | "red" | "slate";
+type Tone = "neutral" | "accent" | "live" | "warn" | "danger" | "muted";
 
 const TONES: Record<Tone, string> = {
-  neutral: "bg-slate-100 text-ink-700 ring-slate-200",
-  blue: "bg-brand-50 text-brand-700 ring-brand-200",
-  green: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  amber: "bg-amber-50 text-amber-700 ring-amber-200",
-  red: "bg-red-50 text-red-700 ring-red-200",
-  slate: "bg-slate-800 text-white ring-slate-800",
+  // The one filled-lime case: an actually-live status, not decoration.
+  accent: "bg-lime text-void",
+  live: "border border-lime/40 bg-lime/10 text-lime",
+  neutral: "border border-circuit/60 text-sage-60",
+  warn: "border border-signal-amber/40 bg-signal-amber/10 text-signal-amber",
+  danger: "border border-signal-red/40 bg-signal-red/10 text-signal-red",
+  muted: "border border-circuit/30 text-deep-fern",
 };
 
 const DOTS: Record<Tone, string> = {
-  neutral: "bg-slate-400",
-  blue: "bg-brand-500",
-  green: "bg-emerald-500",
-  amber: "bg-amber-500",
-  red: "bg-red-500",
-  slate: "bg-slate-300",
+  accent: "bg-void",
+  live: "bg-lime",
+  neutral: "bg-sage-40",
+  warn: "bg-signal-amber",
+  danger: "bg-signal-red",
+  muted: "bg-deep-fern",
 };
 
 export function Badge({
@@ -120,7 +129,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase ring-1 ring-inset",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-[0.05em] uppercase",
         TONES[tone],
         className,
       )}
@@ -142,10 +151,10 @@ export const Input = React.forwardRef<
       ref={ref}
       {...rest}
       className={cn(
-        "h-11 w-full rounded-lg border border-line bg-white px-3.5 text-sm text-ink-900",
-        "placeholder:text-ink-400",
-        "focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none",
-        "disabled:bg-slate-50 disabled:text-ink-500",
+        "h-11 w-full rounded-[8px] border border-circuit/60 bg-void px-3.5 text-sm text-phosphor",
+        "tracking-[-0.022em] placeholder:text-sage-40",
+        "focus:border-lime focus:outline-none",
+        "disabled:bg-ground disabled:text-sage-40",
         className,
       )}
     />
@@ -164,13 +173,13 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block space-y-1.5">
-      <span className="text-xs font-semibold text-ink-700">{label}</span>
+    <label className="block space-y-2">
+      <span className="eyebrow block">{label}</span>
       {children}
       {error ? (
-        <span className="block text-xs font-medium text-red-600">{error}</span>
+        <span className="block text-xs text-signal-red">{error}</span>
       ) : hint ? (
-        <span className="block text-xs text-ink-500">{hint}</span>
+        <span className="block text-xs text-sage-40">{hint}</span>
       ) : null}
     </label>
   );
@@ -190,16 +199,18 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
+    <div className="flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
       {icon && (
-        <div className="flex size-11 items-center justify-center rounded-full bg-slate-100 text-ink-400">
+        <div className="flex size-11 items-center justify-center rounded-[8px] border border-circuit/40 text-sage-40">
           {icon}
         </div>
       )}
-      <div className="space-y-1">
-        <p className="text-sm font-semibold text-ink-900">{title}</p>
+      <div className="space-y-1.5">
+        <p className="font-display text-[15px] text-phosphor">{title}</p>
         {description && (
-          <p className="mx-auto max-w-xs text-xs text-ink-500">{description}</p>
+          <p className="mx-auto max-w-xs text-[13px] text-sage-40">
+            {description}
+          </p>
         )}
       </div>
       {action}
@@ -215,7 +226,11 @@ export const TIER_LABEL = {
   SUV: "SUV",
 } as const;
 
-export const TIER_SHORT = { "2W": "2W", COMPACT: "Compact", SUV: "SUV" } as const;
+export const TIER_SHORT = {
+  "2W": "2W",
+  COMPACT: "Compact",
+  SUV: "SUV",
+} as const;
 
 export function rupees(paise: number) {
   return `₹${Math.round(paise / 100)}`;

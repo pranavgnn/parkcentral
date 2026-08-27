@@ -7,8 +7,14 @@ import type { NearbyLot } from "@/lib/availability";
 import type { Coords } from "@/components/location-provider";
 
 /**
- * OSM raster tiles. The standard tile server is fine for a prototype at this
- * request volume; attribution is required by the ODbL licence.
+ * Standard OpenStreetMap raster tiles, inverted to a dark basemap in CSS
+ * (see `.leaflet-tile-pane` in globals.css).
+ *
+ * The obvious alternative — a ready-made dark style like CARTO's dark_all —
+ * now watermarks every tile with "API KEY REQUIRED". Filtering the keyless OSM
+ * tiles keeps the map free, keeps the attribution honest, and costs one CSS
+ * rule. The filter applies to the tile pane only, so markers keep their real
+ * colours.
  */
 const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const TILE_ATTRIBUTION =
@@ -18,15 +24,24 @@ const TILE_ATTRIBUTION =
  *  draw our own pins as inline SVG instead. */
 function lotIcon(available: number, selected: boolean) {
   const sold = available === 0;
-  const fill = sold ? "#94a3b8" : selected ? "#1d4ed8" : "#2563eb";
-  const size = selected ? 44 : 38;
+  // The lime fill is the status LED: it means "slots are live here".
+  const fill = sold ? "#212525" : "#7fee64";
+  const stroke = sold ? "#485346" : "#7fee64";
+  const text = sold ? "#697368" : "#000000";
+  const size = selected ? 46 : 38;
   const html = `
     <div style="position:relative;width:${size}px;height:${size}px;">
-      <svg viewBox="0 0 40 48" width="${size}" height="${size}" style="filter:drop-shadow(0 2px 4px rgb(15 23 42 / .35))">
-        <path d="M20 47C20 47 37 29.5 37 18.5C37 8.83 29.5 1 20 1C10.5 1 3 8.83 3 18.5C3 29.5 20 47 20 47Z"
-              fill="${fill}" stroke="#ffffff" stroke-width="2.5"/>
-        <text x="20" y="24" text-anchor="middle" font-family="Inter,sans-serif"
-              font-size="${available > 99 ? 12 : 15}" font-weight="700" fill="#ffffff">
+      ${
+        selected && !sold
+          ? `<span style="position:absolute;left:50%;top:62%;width:${size}px;height:${size}px;margin-left:-${size / 2}px;margin-top:-${size / 2}px;border-radius:9999px;background:#7fee64;opacity:.18;filter:blur(6px)"></span>`
+          : ""
+      }
+      <svg viewBox="0 0 40 48" width="${size}" height="${size}" style="position:relative">
+        <path d="M20 47C20 47 36 29.5 36 18.5C36 9.4 28.8 2 20 2C11.2 2 4 9.4 4 18.5C4 29.5 20 47 20 47Z"
+              fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+        <text x="20" y="24" text-anchor="middle"
+              font-family="'Space Grotesk',Inter,sans-serif"
+              font-size="${available > 99 ? 12 : 14}" font-weight="600" fill="${text}">
           ${sold ? "0" : available}
         </text>
       </svg>
@@ -40,12 +55,12 @@ function lotIcon(available: number, selected: boolean) {
 }
 
 function meIcon(simulated: boolean) {
-  const color = simulated ? "#f59e0b" : "#2563eb";
+  const color = simulated ? "#e8c65a" : "#7fee64";
   return L.divIcon({
     html: `
       <div style="position:relative;width:18px;height:18px;">
-        <span style="position:absolute;inset:0;border-radius:9999px;background:${color};opacity:.25;animation:pc-pulse-ring 2s ease-out infinite"></span>
-        <span style="position:absolute;inset:3px;border-radius:9999px;background:${color};border:2px solid #fff;box-shadow:0 1px 4px rgb(15 23 42/.4)"></span>
+        <span style="position:absolute;inset:0;border-radius:9999px;background:${color};opacity:.3;animation:pc-pulse-ring 2s ease-out infinite"></span>
+        <span style="position:absolute;inset:4px;border-radius:9999px;background:${color};box-shadow:0 0 8px ${color}"></span>
       </div>`,
     className: "",
     iconSize: [18, 18],
@@ -76,7 +91,8 @@ function MapSync({
   }, [focus, map]);
 
   React.useEffect(() => {
-    if (!focus) map.setView([center.lat, center.lng], map.getZoom(), { animate: true });
+    if (!focus)
+      map.setView([center.lat, center.lng], map.getZoom(), { animate: true });
   }, [center.lat, center.lng, focus, map]);
 
   return null;

@@ -135,16 +135,16 @@ export function ManagerDashboard({
 
   return (
     <>
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-white/90 px-6 py-4 pl-16 backdrop-blur lg:pl-6">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-circuit/40 bg-carbon/80 px-6 py-4 pl-16 backdrop-blur lg:pl-6">
         <div className="flex min-w-0 items-center gap-3">
-          <h1 className="truncate text-lg font-bold text-ink-900">{lotName}</h1>
+          <h1 className="truncate text-lg font-medium text-phosphor">{lotName}</h1>
           {lots.length > 1 && (
             <select
               value={lotId}
               onChange={(e) =>
                 router.push(`/manager?lotId=${e.target.value}`)
               }
-              className="h-9 max-w-[180px] rounded-lg border border-line px-2 text-xs font-semibold text-ink-700"
+              className="h-9 max-w-[180px] rounded-[8px] border border-circuit/40 px-2 text-xs font-medium text-sage-60"
             >
               {lots.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -155,10 +155,10 @@ export function ManagerDashboard({
           )}
         </div>
         <div className="flex items-center gap-3">
-          <button className="grid size-9 place-items-center rounded-lg text-ink-500 hover:bg-slate-100">
+          <button className="grid size-9 place-items-center rounded-[8px] text-sage-40 hover:bg-carbon">
             <Bell className="size-[18px]" />
           </button>
-          <button className="grid size-9 place-items-center rounded-lg text-ink-500 hover:bg-slate-100">
+          <button className="grid size-9 place-items-center rounded-[8px] text-sage-40 hover:bg-carbon">
             <CircleHelp className="size-[18px]" />
           </button>
           <Button onClick={() => router.push("/manager/checkin")}>
@@ -181,7 +181,7 @@ export function ManagerDashboard({
             value={stats?.occupied ?? 0}
             unit="vehicles"
             badge={
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700">
+              <span className="inline-flex items-center gap-1 rounded-full bg-lime/10 px-2 py-1 text-[11px] font-medium text-lime">
                 <TrendingUp className="size-3" />
                 {occupancy}%
               </span>
@@ -192,25 +192,25 @@ export function ManagerDashboard({
             label="Active Soft-Locks"
             value={stats?.soft_locked ?? 0}
             unit="pending"
-            icon={<LockKeyhole className="size-4 text-amber-500" />}
-            iconBg="bg-amber-50"
+            icon={<LockKeyhole className="size-4 text-signal-amber" />}
+            iconBg="bg-signal-amber/10"
             dots={stats?.soft_locked ?? 0}
           />
         </div>
 
         <Card className="overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-circuit/40 px-5 py-4">
             <div>
-              <h2 className="text-base font-bold text-ink-900">
+              <h2 className="text-base font-medium text-phosphor">
                 Arriving / Active Reservations
               </h2>
-              <p className="text-xs text-ink-500">
+              <p className="text-xs text-sage-40">
                 Manage current vehicles and incoming bookings.
               </p>
             </div>
             <div className="flex items-center gap-2">
               <div className="relative">
-                <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
+                <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-deep-fern" />
                 <Input
                   value={query}
                   onChange={(e) => {
@@ -233,10 +233,10 @@ export function ManagerDashboard({
                 }
                 title={`Filter: ${filter}`}
                 className={cn(
-                  "grid size-10 shrink-0 place-items-center rounded-lg border transition-colors",
+                  "grid size-10 shrink-0 place-items-center rounded-[8px] border transition-colors",
                   filter === "ALL"
-                    ? "border-line bg-white text-ink-500 hover:bg-slate-50"
-                    : "border-brand-200 bg-brand-50 text-brand-700",
+                    ? "border-circuit/40 bg-ground text-sage-40 hover:bg-carbon"
+                    : "border-lime/40 bg-lime/10 text-lime",
                 )}
               >
                 <ListFilter className="size-4" />
@@ -254,7 +254,7 @@ export function ManagerDashboard({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-sm">
                 <thead>
-                  <tr className="border-b border-line text-left text-[11px] font-semibold tracking-wide text-ink-500 uppercase">
+                  <tr className="border-b border-circuit/40 text-left text-[11px] font-medium tracking-wide text-sage-40 uppercase">
                     <th className="px-5 py-3">Driver Name</th>
                     <th className="px-5 py-3">License Plate</th>
                     <th className="px-5 py-3">Vehicle Tier</th>
@@ -266,18 +266,18 @@ export function ManagerDashboard({
                   {rows.map((r) => (
                     <tr
                       key={r.id}
-                      className="border-b border-line last:border-0 hover:bg-slate-50/60"
+                      className="border-b border-circuit/40 last:border-0 hover:bg-carbon/50"
                     >
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-slate-100 text-[11px] font-bold text-ink-700">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-carbon text-[11px] font-medium text-sage-60">
                             {initials(r.driver_name)}
                           </span>
                           <div className="leading-tight">
-                            <p className="font-semibold text-ink-900">
+                            <p className="font-medium text-phosphor">
                               {r.driver_name}
                             </p>
-                            <p className="text-[11px] text-ink-500">
+                            <p className="text-[11px] text-sage-40">
                               Slot {r.slot_label} ·{" "}
                               {r.status === "SOFT_LOCKED"
                                 ? `holds ${untilLabel(r.expires_at)}`
@@ -286,24 +286,24 @@ export function ManagerDashboard({
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 font-mono tracking-wide text-ink-700">
+                      <td className="px-5 py-3.5 font-mono tracking-wide text-sage-60">
                         {prettyPlate(r.plate)}
                       </td>
-                      <td className="px-5 py-3.5 text-ink-700">
+                      <td className="px-5 py-3.5 text-sage-60">
                         {TIER_LABEL[r.tier]}
                         {r.make && (
-                          <span className="block text-[11px] text-ink-500">
+                          <span className="block text-[11px] text-sage-40">
                             {r.make} {r.model}
                           </span>
                         )}
                       </td>
                       <td className="px-5 py-3.5">
                         {r.status === "SOFT_LOCKED" ? (
-                          <Badge tone="amber" dot>
+                          <Badge tone="warn" dot>
                             Soft-locked
                           </Badge>
                         ) : (
-                          <Badge tone="green" dot>
+                          <Badge tone="live" dot>
                             Occupied
                           </Badge>
                         )}
@@ -338,8 +338,8 @@ export function ManagerDashboard({
           )}
 
           {filtered.length > PAGE_SIZE && (
-            <div className="flex items-center justify-between border-t border-line px-5 py-3">
-              <p className="text-xs text-ink-500">
+            <div className="flex items-center justify-between border-t border-circuit/40 px-5 py-3">
+              <p className="text-xs text-sage-40">
                 Showing {current * PAGE_SIZE + 1} to{" "}
                 {Math.min((current + 1) * PAGE_SIZE, filtered.length)} of{" "}
                 {filtered.length} entries
@@ -347,7 +347,7 @@ export function ManagerDashboard({
               <div className="flex gap-1.5">
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant="ghost"
                   disabled={current === 0}
                   onClick={() => setPage(current - 1)}
                 >
@@ -355,7 +355,7 @@ export function ManagerDashboard({
                 </Button>
                 <Button
                   size="sm"
-                  variant="outline"
+                  variant="ghost"
                   disabled={current >= pages - 1}
                   onClick={() => setPage(current + 1)}
                 >
@@ -368,7 +368,7 @@ export function ManagerDashboard({
       </div>
 
       {toast && (
-        <div className="animate-fade-up fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg">
+        <div className="animate-fade-up fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-[8px] bg-carbon px-4 py-2.5 text-sm font-medium text-void">
           {toast}
         </div>
       )}
@@ -381,7 +381,7 @@ function StatCard({
   value,
   unit,
   icon,
-  iconBg = "bg-slate-100",
+  iconBg = "bg-carbon",
   badge,
   progress,
   dots,
@@ -398,12 +398,12 @@ function StatCard({
   return (
     <Card className="p-5">
       <div className="flex items-start justify-between">
-        <p className="text-sm font-semibold text-ink-700">{label}</p>
+        <p className="text-sm font-medium text-sage-60">{label}</p>
         {badge ??
           (icon && (
             <span
               className={cn(
-                "grid size-8 place-items-center rounded-lg text-ink-500",
+                "grid size-8 place-items-center rounded-[8px] text-sage-40",
                 iconBg,
               )}
             >
@@ -412,13 +412,13 @@ function StatCard({
           ))}
       </div>
       <p className="mt-4 flex items-baseline gap-1.5">
-        <span className="tnum text-4xl font-bold text-ink-900">{value}</span>
-        <span className="text-sm text-ink-500">{unit}</span>
+        <span className="tnum text-4xl font-medium text-phosphor">{value}</span>
+        <span className="text-sm text-sage-40">{unit}</span>
       </p>
       {progress !== undefined && (
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-200">
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-circuit/40">
           <div
-            className="h-full rounded-full bg-brand-600 transition-[width]"
+            className="h-full rounded-full bg-lime transition-[width]"
             style={{ width: `${Math.min(100, progress)}%` }}
           />
         </div>
@@ -426,9 +426,9 @@ function StatCard({
       {dots !== undefined && (
         <div className="mt-4 flex gap-1">
           {Array.from({ length: Math.min(dots, 8) }).map((_, i) => (
-            <span key={i} className="size-1.5 rounded-full bg-amber-400" />
+            <span key={i} className="size-1.5 rounded-full bg-signal-amber" />
           ))}
-          {dots === 0 && <span className="text-[11px] text-ink-400">None waiting</span>}
+          {dots === 0 && <span className="text-[11px] text-deep-fern">None waiting</span>}
         </div>
       )}
     </Card>

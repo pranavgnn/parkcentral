@@ -35,8 +35,8 @@ import { prettyPlate } from "@/lib/api";
 const MapView = dynamic(() => import("./map-view"), {
   ssr: false,
   loading: () => (
-    <div className="grid h-full place-items-center bg-slate-100">
-      <Loader2 className="size-5 animate-spin text-ink-400" />
+    <div className="grid h-full place-items-center bg-void">
+      <Loader2 className="size-5 animate-spin text-sage-40" />
     </div>
   ),
 });
@@ -100,7 +100,7 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
             title="Add a vehicle first"
             description="We match slots to your vehicle size, so we need to know what you drive before showing parking."
             action={
-              <Button onClick={() => router.push("/app/vehicles")}>
+              <Button variant="accent" onClick={() => router.push("/app/vehicles")}>
                 Add a vehicle
               </Button>
             }
@@ -125,16 +125,18 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
             }}
           />
         ) : (
-          <div className="grid h-full place-items-center bg-slate-100 text-sm text-ink-500">
+          <div className="grid h-full place-items-center bg-void text-sm text-sage-40">
             <span className="flex items-center gap-2">
-              <Spinner className="text-ink-400" /> Finding you…
+              <Spinner className="text-sage-40" /> Finding you…
             </span>
           </div>
         )}
       </div>
 
       {/* ---------------------------------------------------- top controls */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 space-y-2 p-3">
+      {/* z-[1000]: Leaflet gives its own panes z-index 400, so anything layered
+          over the map has to opt out of auto stacking explicitly. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] space-y-2 p-3">
         <div className="pointer-events-auto flex gap-2">
           <select
             value={vehicleId}
@@ -142,7 +144,7 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
               setVehicleId(e.target.value);
               setSelected(null);
             }}
-            className="h-10 flex-1 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ink-900 shadow-sm focus:border-brand-500 focus:outline-none"
+            className="h-10 flex-1 rounded-[8px] border border-circuit/60 bg-carbon px-3 text-sm font-medium text-phosphor focus:border-lime focus:outline-none"
           >
             {vehicles.map((v) => (
               <option key={v.id} value={v.id}>
@@ -152,14 +154,14 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
           </select>
           <button
             onClick={() => load()}
-            className="grid size-10 place-items-center rounded-lg border border-line bg-white text-ink-700 shadow-sm"
+            className="grid size-10 place-items-center rounded-[8px] border border-circuit/60 bg-carbon text-sage-60 hover:border-lime hover:text-lime"
             aria-label="Refresh availability"
           >
             <RefreshCw className={cn("size-4", fetching && "animate-spin")} />
           </button>
           <button
             onClick={refresh}
-            className="grid size-10 place-items-center rounded-lg border border-line bg-white text-ink-700 shadow-sm"
+            className="grid size-10 place-items-center rounded-[8px] border border-circuit/60 bg-carbon text-sage-60 hover:border-lime hover:text-lime"
             aria-label="Recentre on my location"
           >
             <Crosshair className={cn("size-4", loading && "animate-pulse")} />
@@ -172,10 +174,10 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
               key={r}
               onClick={() => setRadius(r)}
               className={cn(
-                "rounded-full px-3 py-1 text-xs font-semibold shadow-sm transition-colors",
+                "rounded-full px-3 py-1 text-xs font-medium",
                 radius === r
-                  ? "bg-brand-600 text-white"
-                  : "border border-line bg-white text-ink-700",
+                  ? "bg-carbon text-phosphor ring-1 ring-lime/50"
+                  : "border border-circuit/50 bg-carbon/70 text-sage-60 hover:text-phosphor",
               )}
             >
               {r / 1000} km
@@ -184,7 +186,7 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
           {(source === "preset" || source === "default") && (
             <button
               onClick={clearPreset}
-              className="ml-auto inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm"
+              className="ml-auto inline-flex items-center gap-1 rounded-full border border-signal-amber/50 bg-signal-amber/15 px-2.5 py-1 text-[11px] font-medium text-signal-amber"
               title="Using a simulated location — tap to use real GPS"
             >
               <Navigation className="size-3" />
@@ -194,7 +196,7 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
         </div>
 
         {error && (
-          <p className="pointer-events-auto flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200 ring-inset">
+          <p className="pointer-events-auto flex items-center gap-1.5 rounded-[8px] border border-signal-amber/30 bg-signal-amber/10 px-3 py-2 text-[11px] text-signal-amber">
             <AlertTriangle className="size-3.5 shrink-0" />
             {error}
           </p>
@@ -215,7 +217,7 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
       ) : (
         <div
           className={cn(
-            "absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-line bg-white shadow-[0_-4px_16px_rgb(15_23_42/0.08)] transition-[max-height] duration-200",
+            "absolute inset-x-0 bottom-0 z-[1000] flex flex-col rounded-t-[8px] border-t border-circuit/50 bg-ground transition-[max-height] duration-300",
             listOpen ? "max-h-[52%]" : "max-h-[68px]",
           )}
         >
@@ -223,18 +225,21 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
             onClick={() => setListOpen((o) => !o)}
             className="flex w-full items-center justify-between px-4 pt-3 pb-2"
           >
-            <span className="text-sm font-bold text-ink-900">
+            <span className="font-display text-sm font-medium text-phosphor">
               {fetching && !lots.length
                 ? "Searching…"
                 : `${withSpace.length} lot${withSpace.length === 1 ? "" : "s"} with space`}
             </span>
-            <span className="text-[11px] font-semibold text-ink-500">
+            <span className="text-[11px] text-sage-40">
               {tier ? TIER_LABEL[tier] : "All"} · {radius / 1000} km
             </span>
           </button>
 
+          {/* The panel scrolls inside whatever height the sheet percentage
+              resolves to. A dvh-based cap would measure the window instead and
+              spill past the bottom nav on short viewports. */}
           {listOpen && (
-            <div className="max-h-[calc(52dvh-52px)] overflow-y-auto px-3 pb-4">
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
               {!lots.length && !fetching ? (
                 <EmptyState
                   icon={<MapPin className="size-5" />}
@@ -250,23 +255,23 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
                           setSelected(lot);
                           setListOpen(false);
                         }}
-                        className="flex w-full items-center gap-3 rounded-xl border border-line p-3 text-left transition-colors hover:bg-slate-50"
+                        className="flex w-full items-center gap-3 rounded-[8px] border border-circuit/40 p-3 text-left hover:border-circuit hover:bg-carbon"
                       >
                         <div
                           className={cn(
-                            "grid size-10 shrink-0 place-items-center rounded-lg text-sm font-bold",
+                            "tnum grid size-10 shrink-0 place-items-center rounded-[6px] text-sm font-medium",
                             lot.availableForTier > 0
-                              ? "bg-brand-50 text-brand-700"
-                              : "bg-slate-100 text-ink-400",
+                              ? "border border-lime/40 bg-lime/10 text-lime"
+                              : "border border-circuit/40 text-sage-40",
                           )}
                         >
                           {lot.availableForTier}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-ink-900">
+                          <p className="truncate text-sm font-medium text-phosphor">
                             {lot.name}
                           </p>
-                          <p className="mt-0.5 flex items-center gap-2 text-[11px] text-ink-500">
+                          <p className="mt-0.5 flex items-center gap-2 text-[11px] text-sage-40">
                             <span className="tnum">
                               {formatDistance(lot.distanceMeters)}
                             </span>
@@ -283,7 +288,7 @@ export function Discover({ vehicles }: { vehicles: Vehicle[] }) {
                           </p>
                         </div>
                         {lot.availableForTier === 0 && (
-                          <Badge tone="neutral">Full</Badge>
+                          <Badge tone="muted">Full</Badge>
                         )}
                       </button>
                     </li>
@@ -364,19 +369,19 @@ function LotSheet({
   const full = lot.availableForTier === 0;
 
   return (
-    <div className="animate-sheet-in absolute inset-x-0 bottom-0 rounded-t-2xl border-t border-line bg-white p-4 shadow-[0_-4px_16px_rgb(15_23_42/0.12)]">
+    <div className="animate-sheet-in absolute inset-x-0 bottom-0 z-[1000] rounded-t-[8px] border-t border-circuit/60 bg-ground p-5">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-base font-bold text-ink-900">
+          <h2 className="font-display truncate text-[20px] font-medium text-phosphor">
             {lot.name}
           </h2>
-          <p className="mt-0.5 truncate text-xs text-ink-500">
+          <p className="mt-1 truncate text-xs text-sage-40">
             {lot.address ?? `${lot.parkingType ?? "Surface"} parking`}
           </p>
         </div>
         <button
           onClick={onClose}
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-ink-500"
+          className="grid size-8 shrink-0 place-items-center rounded-full border border-circuit/50 text-sage-40 hover:border-phosphor hover:text-phosphor"
           aria-label="Close"
         >
           <X className="size-4" />
@@ -402,26 +407,29 @@ function LotSheet({
         />
       </div>
 
-      <div className="mt-3 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5">
-        <div className="flex items-center gap-2 text-xs text-ink-700">
-          <Car className="size-4 text-ink-400" />
-          <span className="font-semibold">{prettyPlate(vehicle.plate)}</span>
-          <Badge tone="blue">{TIER_LABEL[vehicle.tier]}</Badge>
+      <div className="mt-3 flex items-center justify-between rounded-[8px] border border-circuit/30 bg-carbon px-3 py-2.5">
+        <div className="flex items-center gap-2 text-xs text-sage-60">
+          <Car className="size-4 text-sage-40" />
+          <span className="font-mono text-phosphor">
+            {prettyPlate(vehicle.plate)}
+          </span>
+          <Badge tone="neutral">{TIER_LABEL[vehicle.tier]}</Badge>
         </div>
-        <span className="text-xs font-semibold text-ink-900">
+        <span className="tnum text-xs font-medium text-phosphor">
           {rupees(lot.hourlyRatePaise)}/hr
         </span>
       </div>
 
       {error && (
-        <p className="mt-3 rounded-lg bg-red-50 p-3 text-xs font-medium text-red-700">
+        <p className="mt-3 rounded-[8px] border border-signal-red/40 bg-signal-red/10 p-3 text-xs text-signal-red">
           {error}
         </p>
       )}
 
       <Button
         size="lg"
-        className="mt-3 w-full"
+        variant="accent"
+        className="mt-4 w-full"
         disabled={full}
         loading={booking}
         onClick={book}
@@ -431,7 +439,7 @@ function LotSheet({
           : `Soft-lock a slot${eta ? ` · holds ${formatDuration(eta.etaSeconds + 15 * 60)}` : ""}`}
       </Button>
 
-      <p className="mt-2 text-center text-[11px] text-ink-500">
+      <p className="mt-3 text-center text-[11px] text-sage-40">
         Your hold lasts drive time + 15 min. Miss it and the slot goes back to
         the pool.
       </p>
@@ -451,17 +459,17 @@ function Stat({
   tone?: "default" | "good" | "muted";
 }) {
   return (
-    <div className="rounded-lg border border-line p-2.5">
-      <p className="flex items-center gap-1 text-[10px] font-semibold tracking-wide text-ink-400 uppercase">
+    <div className="rounded-[8px] border border-circuit/40 p-2.5">
+      <p className="flex items-center gap-1 text-[10px] font-medium tracking-[0.05em] text-moss-70 uppercase">
         {icon}
         {label}
       </p>
       <p
         className={cn(
-          "tnum mt-1 text-sm font-bold",
-          tone === "good" && "text-emerald-600",
-          tone === "muted" && "text-ink-400",
-          tone === "default" && "text-ink-900",
+          "tnum mt-1.5 text-sm font-medium",
+          tone === "good" && "text-lime",
+          tone === "muted" && "text-sage-40",
+          tone === "default" && "text-phosphor",
         )}
       >
         {value}

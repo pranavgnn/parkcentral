@@ -9,7 +9,7 @@ export function SignOutButton() {
   const router = useRouter();
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       className="mt-4 w-full"
       onClick={async () => {
         await authClient.signOut();

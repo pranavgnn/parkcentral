@@ -12,9 +12,9 @@ export default async function CheckinPage() {
 
   return (
     <>
-      <header className="border-b border-line bg-white px-6 py-4 pl-16 lg:pl-6">
-        <h1 className="text-lg font-bold text-ink-900">Check-In Terminal</h1>
-        <p className="text-xs text-ink-500">
+      <header className="border-b border-circuit/40 bg-ground px-6 py-4 pl-16 lg:pl-6">
+        <h1 className="text-lg font-medium text-phosphor">Check-In Terminal</h1>
+        <p className="text-xs text-sage-40">
           Scan the driver&apos;s QR, or verify by plate when the phone is dead.
         </p>
       </header>

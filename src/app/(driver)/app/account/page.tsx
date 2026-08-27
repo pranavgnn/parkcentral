@@ -22,14 +22,14 @@ export default async function AccountPage() {
     <div className="h-full overflow-y-auto p-4 pb-8">
       <Card className="p-5">
         <div className="flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-full bg-brand-100 text-lg font-bold text-brand-700">
+          <span className="grid size-12 place-items-center rounded-full bg-lime/15 text-lg font-medium text-lime">
             {user.name?.slice(0, 1).toUpperCase() ?? "D"}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-base font-bold text-ink-900">
+            <p className="truncate text-base font-medium text-phosphor">
               {user.name}
             </p>
-            <p className="flex items-center gap-1.5 truncate text-xs text-ink-500">
+            <p className="flex items-center gap-1.5 truncate text-xs text-sage-40">
               <Mail className="size-3" />
               {user.email}
             </p>
@@ -37,21 +37,21 @@ export default async function AccountPage() {
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-lg bg-slate-50 p-3">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-ink-400 uppercase">
+          <div className="rounded-[8px] bg-carbon p-3">
+            <p className="flex items-center gap-1.5 text-[10px] font-medium tracking-wide text-deep-fern uppercase">
               <Car className="size-3" />
               Vehicles
             </p>
-            <p className="tnum mt-1 text-xl font-bold text-ink-900">
+            <p className="tnum mt-1 text-xl font-medium text-phosphor">
               {vehicles.n}
             </p>
           </div>
-          <div className="rounded-lg bg-slate-50 p-3">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-ink-400 uppercase">
+          <div className="rounded-[8px] bg-carbon p-3">
+            <p className="flex items-center gap-1.5 text-[10px] font-medium tracking-wide text-deep-fern uppercase">
               <Ticket className="size-3" />
               Bookings
             </p>
-            <p className="tnum mt-1 text-xl font-bold text-ink-900">
+            <p className="tnum mt-1 text-xl font-medium text-phosphor">
               {bookings.n}
             </p>
           </div>
